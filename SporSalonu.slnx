@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="SporSalonu.Business/SporSalonu.Business.csproj" />
   <Project Path="SporSalonu.Core/SporSalonu.Core.csproj" />
   <Project Path="SporSalonu.Data/SporSalonu.Data.csproj" />
+  <Project Path="SporSalonu.Tests/SporSalonu.Tests.csproj" />
 </Solution>
