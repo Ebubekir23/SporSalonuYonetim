@@ -52,17 +52,46 @@ namespace SporSalonu.Tests
             };
         }
 
-        public (UyeServisi uye, UyelikServisi uyelik, GirisServisi giris) Servisler(SporSalonuDbContext baglam)
+        public ServisSeti Servisler(SporSalonuDbContext baglam)
+        {
+            return new ServisSeti(baglam, () => Simdi);
+        }
+
+        public Antrenor OrnekAntrenor(string ad = "Mehmet", string soyad = "Yıldız")
+        {
+            return new Antrenor
+            {
+                Ad = ad,
+                Soyad = soyad,
+                Telefon = YeniTelefon(),
+                Uzmanlik = "Fitness",
+                IseBaslamaTarihi = new DateOnly(2024, 1, 1)
+            };
+        }
+    }
+
+    // Testlerde servisleri aynı bağlam ve sabit saatle kurar
+    public class ServisSeti
+    {
+        public UyeServisi Uye { get; }
+        public UyelikServisi Uyelik { get; }
+        public GirisServisi Giris { get; }
+        public AntrenorServisi Antrenor { get; }
+        public GrupDersiServisi Ders { get; }
+        public OlcumServisi Olcum { get; }
+
+        public ServisSeti(SporSalonuDbContext baglam, Func<DateTime> saat)
         {
             UyeRepository uyeler = new UyeRepository(baglam);
-            UyelikRepository uyelikler = new UyelikRepository(baglam);
-            Func<DateTime> saat = () => Simdi;
+            Repository<Antrenor> antrenorler = new Repository<Antrenor>(baglam);
+            GrupDersiRepository dersler = new GrupDersiRepository(baglam);
 
-            return (
-                new UyeServisi(uyeler, saat),
-                new UyelikServisi(uyeler, uyelikler, new Repository<UyelikPaketi>(baglam), new Repository<Odeme>(baglam), saat),
-                new GirisServisi(uyeler, new Repository<GirisKaydi>(baglam), saat)
-            );
+            Uye = new UyeServisi(uyeler, saat);
+            Uyelik = new UyelikServisi(uyeler, new UyelikRepository(baglam), new Repository<UyelikPaketi>(baglam), new Repository<Odeme>(baglam), saat);
+            Giris = new GirisServisi(uyeler, new Repository<GirisKaydi>(baglam), saat);
+            Antrenor = new AntrenorServisi(antrenorler, dersler, saat);
+            Ders = new GrupDersiServisi(dersler, new Repository<DersKaydi>(baglam), antrenorler, uyeler, saat);
+            Olcum = new OlcumServisi(new Repository<Olcum>(baglam), uyeler, saat);
         }
     }
 

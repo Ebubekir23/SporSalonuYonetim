@@ -18,7 +18,7 @@ Nesne Tabanlı Programlama (YMH 219) dönem projesi. Spor salonunun üye, üyeli
 | `SporSalonu.Core` | Varlık sınıfları (`Uye`, `Antrenor`, `Uyelik`, `Odeme`...) ve enum'lar; başka katmana bağımlı değildir |
 | `SporSalonu.Core` → `Arayuzler`, `Istisnalar` | Generic `IRepository<T>` arayüzü ve özel hata sınıfları (`DogrulamaHatasi`, `IsKuraliHatasi`, `KayitBulunamadiHatasi`) |
 | `SporSalonu.Data` | `SporSalonuDbContext`, tablo yapılandırmaları, migration'lar (`Gocler`), repository sınıfları (`Depolar`) |
-| `SporSalonu.Business` | İş kuralları: `UyeServisi`, `UyelikServisi`, `GirisServisi` ve girdi doğrulama (`Dogrulayici`) |
+| `SporSalonu.Business` | İş kuralları: `UyeServisi`, `UyelikServisi`, `GirisServisi`, `AntrenorServisi`, `GrupDersiServisi`, `OlcumServisi` ve girdi doğrulama (`Dogrulayici`) |
 | `SporSalonu.Tests` | xUnit testleri (ayrı `sporsalonu_test` veritabanında çalışır) |
 
 ## İş Kuralları
@@ -29,6 +29,9 @@ Nesne Tabanlı Programlama (YMH 219) dönem projesi. Spor salonunun üye, üyeli
 - Ödemeler taksitli alınabilir, toplam ödeme paket fiyatını geçemez.
 - Salona yalnızca geçerli üyeliği olan aktif üyeler girebilir; içerideki üye çıkış yapmadan tekrar giriş yapamaz.
 - Üyelik geçmişi olan üye silinemez, pasif yapılır.
+- Grup dersleri 06:00 – 23:00 arasında olmalı; bir antrenörün aynı saatte iki dersi olamaz. Dersi olan antrenör silinemez.
+- Derse yalnızca geçerli üyeliği olan üyeler kaydolabilir; kontenjan dolunca kayıt alınmaz, üyenin aynı saatteki iki derse kaydı olamaz.
+- Bir üye için günde tek ölçüm girilir; ölçüm geçmişinden kilo ve yağ oranı değişimi ile vücut kitle indeksi hesaplanır.
 
 ## Veritabanı Tasarımı
 

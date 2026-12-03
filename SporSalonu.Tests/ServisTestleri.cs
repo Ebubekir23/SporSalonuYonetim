@@ -26,7 +26,7 @@ namespace SporSalonu.Tests
 
             Uye uye = db.OrnekUye();
             uye.Telefon = "+90 " + uye.Telefon.Substring(1);
-            await s.uye.EkleAsync(uye);
+            await s.Uye.EkleAsync(uye);
 
             Assert.True(uye.Id > 0);
             Assert.StartsWith("05", uye.Telefon);
@@ -39,11 +39,11 @@ namespace SporSalonu.Tests
             using SporSalonuDbContext baglam = db.YeniBaglam();
             var s = db.Servisler(baglam);
 
-            Uye ilk = await s.uye.EkleAsync(db.OrnekUye());
+            Uye ilk = await s.Uye.EkleAsync(db.OrnekUye());
             Uye ikinci = db.OrnekUye("Veli", "Demir");
             ikinci.Telefon = ilk.Telefon;
 
-            await Assert.ThrowsAsync<IsKuraliHatasi>(() => s.uye.EkleAsync(ikinci));
+            await Assert.ThrowsAsync<IsKuraliHatasi>(() => s.Uye.EkleAsync(ikinci));
         }
 
         [Fact]
@@ -51,9 +51,9 @@ namespace SporSalonu.Tests
         {
             using SporSalonuDbContext baglam = db.YeniBaglam();
             var s = db.Servisler(baglam);
-            await s.uye.EkleAsync(db.OrnekUye("Zeynep", "Arslanoğlu"));
+            await s.Uye.EkleAsync(db.OrnekUye("Zeynep", "Arslanoğlu"));
 
-            List<Uye> sonuc = await s.uye.AraAsync("arslan");
+            List<Uye> sonuc = await s.Uye.AraAsync("arslan");
 
             Assert.Contains(sonuc, u => u.Soyad == "Arslanoğlu");
         }
@@ -63,9 +63,9 @@ namespace SporSalonu.Tests
         {
             using SporSalonuDbContext baglam = db.YeniBaglam();
             var s = db.Servisler(baglam);
-            Uye uye = await s.uye.EkleAsync(db.OrnekUye());
+            Uye uye = await s.Uye.EkleAsync(db.OrnekUye());
 
-            Uyelik uyelik = await s.uyelik.SatAsync(uye.Id, AylikPaket, TestVeritabani.Bugun);
+            Uyelik uyelik = await s.Uyelik.SatAsync(uye.Id, AylikPaket, TestVeritabani.Bugun);
 
             Assert.Equal(TestVeritabani.Bugun, uyelik.BaslangicTarihi);
             Assert.Equal(TestVeritabani.Bugun.AddDays(29), uyelik.BitisTarihi);
@@ -77,10 +77,10 @@ namespace SporSalonu.Tests
         {
             using SporSalonuDbContext baglam = db.YeniBaglam();
             var s = db.Servisler(baglam);
-            Uye uye = await s.uye.EkleAsync(db.OrnekUye());
+            Uye uye = await s.Uye.EkleAsync(db.OrnekUye());
 
-            Uyelik ilk = await s.uyelik.SatAsync(uye.Id, AylikPaket, TestVeritabani.Bugun);
-            Uyelik uzatma = await s.uyelik.SatAsync(uye.Id, YillikPaket, TestVeritabani.Bugun);
+            Uyelik ilk = await s.Uyelik.SatAsync(uye.Id, AylikPaket, TestVeritabani.Bugun);
+            Uyelik uzatma = await s.Uyelik.SatAsync(uye.Id, YillikPaket, TestVeritabani.Bugun);
 
             Assert.Equal(ilk.BitisTarihi.AddDays(1), uzatma.BaslangicTarihi);
         }
@@ -90,10 +90,10 @@ namespace SporSalonu.Tests
         {
             using SporSalonuDbContext baglam = db.YeniBaglam();
             var s = db.Servisler(baglam);
-            Uye uye = await s.uye.EkleAsync(db.OrnekUye());
-            await s.uye.AktiflikDegistirAsync(uye.Id, false);
+            Uye uye = await s.Uye.EkleAsync(db.OrnekUye());
+            await s.Uye.AktiflikDegistirAsync(uye.Id, false);
 
-            await Assert.ThrowsAsync<IsKuraliHatasi>(() => s.uyelik.SatAsync(uye.Id, AylikPaket, TestVeritabani.Bugun));
+            await Assert.ThrowsAsync<IsKuraliHatasi>(() => s.Uyelik.SatAsync(uye.Id, AylikPaket, TestVeritabani.Bugun));
         }
 
         [Fact]
@@ -101,16 +101,16 @@ namespace SporSalonu.Tests
         {
             using SporSalonuDbContext baglam = db.YeniBaglam();
             var s = db.Servisler(baglam);
-            Uye uye = await s.uye.EkleAsync(db.OrnekUye());
-            Uyelik uyelik = await s.uyelik.SatAsync(uye.Id, AylikPaket, TestVeritabani.Bugun);
+            Uye uye = await s.Uye.EkleAsync(db.OrnekUye());
+            Uyelik uyelik = await s.Uyelik.SatAsync(uye.Id, AylikPaket, TestVeritabani.Bugun);
 
-            await s.uyelik.OdemeAlAsync(uyelik.Id, 700m, OdemeYontemi.Nakit);
-            await Assert.ThrowsAsync<IsKuraliHatasi>(() => s.uyelik.OdemeAlAsync(uyelik.Id, 600m, OdemeYontemi.Nakit));
-            await s.uyelik.OdemeAlAsync(uyelik.Id, 500m, OdemeYontemi.KrediKarti);
+            await s.Uyelik.OdemeAlAsync(uyelik.Id, 700m, OdemeYontemi.Nakit);
+            await Assert.ThrowsAsync<IsKuraliHatasi>(() => s.Uyelik.OdemeAlAsync(uyelik.Id, 600m, OdemeYontemi.Nakit));
+            await s.Uyelik.OdemeAlAsync(uyelik.Id, 500m, OdemeYontemi.KrediKarti);
 
-            List<Uyelik> liste = await s.uyelik.UyeninUyelikleriAsync(uye.Id);
+            List<Uyelik> liste = await s.Uyelik.UyeninUyelikleriAsync(uye.Id);
             Assert.Equal(0m, liste.Single().KalanBorc);
-            await Assert.ThrowsAsync<IsKuraliHatasi>(() => s.uyelik.OdemeAlAsync(uyelik.Id, 1m, OdemeYontemi.Nakit));
+            await Assert.ThrowsAsync<IsKuraliHatasi>(() => s.Uyelik.OdemeAlAsync(uyelik.Id, 1m, OdemeYontemi.Nakit));
         }
 
         [Fact]
@@ -118,10 +118,10 @@ namespace SporSalonu.Tests
         {
             using SporSalonuDbContext baglam = db.YeniBaglam();
             var s = db.Servisler(baglam);
-            Uye uye = await s.uye.EkleAsync(db.OrnekUye());
-            Uyelik uyelik = await s.uyelik.SatAsync(uye.Id, AylikPaket, TestVeritabani.Bugun);
+            Uye uye = await s.Uye.EkleAsync(db.OrnekUye());
+            Uyelik uyelik = await s.Uyelik.SatAsync(uye.Id, AylikPaket, TestVeritabani.Bugun);
 
-            await Assert.ThrowsAsync<DogrulamaHatasi>(() => s.uyelik.OdemeAlAsync(uyelik.Id, 0m, OdemeYontemi.Nakit));
+            await Assert.ThrowsAsync<DogrulamaHatasi>(() => s.Uyelik.OdemeAlAsync(uyelik.Id, 0m, OdemeYontemi.Nakit));
         }
 
         [Fact]
@@ -129,19 +129,19 @@ namespace SporSalonu.Tests
         {
             using SporSalonuDbContext baglam = db.YeniBaglam();
             var s = db.Servisler(baglam);
-            Uye uye = await s.uye.EkleAsync(db.OrnekUye());
+            Uye uye = await s.Uye.EkleAsync(db.OrnekUye());
 
-            await Assert.ThrowsAsync<IsKuraliHatasi>(() => s.giris.GirisYapAsync(uye.Id));
+            await Assert.ThrowsAsync<IsKuraliHatasi>(() => s.Giris.GirisYapAsync(uye.Id));
 
-            await s.uyelik.SatAsync(uye.Id, AylikPaket, TestVeritabani.Bugun);
-            await s.giris.GirisYapAsync(uye.Id);
-            Assert.True(await s.giris.IcerideMiAsync(uye.Id));
+            await s.Uyelik.SatAsync(uye.Id, AylikPaket, TestVeritabani.Bugun);
+            await s.Giris.GirisYapAsync(uye.Id);
+            Assert.True(await s.Giris.IcerideMiAsync(uye.Id));
 
             // içerideyken ikinci giriş olmaz
-            await Assert.ThrowsAsync<IsKuraliHatasi>(() => s.giris.GirisYapAsync(uye.Id));
+            await Assert.ThrowsAsync<IsKuraliHatasi>(() => s.Giris.GirisYapAsync(uye.Id));
 
-            await s.giris.CikisYapAsync(uye.Id);
-            Assert.False(await s.giris.IcerideMiAsync(uye.Id));
+            await s.Giris.CikisYapAsync(uye.Id);
+            Assert.False(await s.Giris.IcerideMiAsync(uye.Id));
         }
 
         [Fact]
@@ -149,13 +149,13 @@ namespace SporSalonu.Tests
         {
             using SporSalonuDbContext baglam = db.YeniBaglam();
             var s = db.Servisler(baglam);
-            Uye bos = await s.uye.EkleAsync(db.OrnekUye());
-            Uye uyelikli = await s.uye.EkleAsync(db.OrnekUye());
-            await s.uyelik.SatAsync(uyelikli.Id, AylikPaket, TestVeritabani.Bugun);
+            Uye bos = await s.Uye.EkleAsync(db.OrnekUye());
+            Uye uyelikli = await s.Uye.EkleAsync(db.OrnekUye());
+            await s.Uyelik.SatAsync(uyelikli.Id, AylikPaket, TestVeritabani.Bugun);
 
-            await s.uye.SilAsync(bos.Id);
-            await Assert.ThrowsAsync<KayitBulunamadiHatasi>(() => s.uye.DetayliGetirAsync(bos.Id));
-            await Assert.ThrowsAsync<IsKuraliHatasi>(() => s.uye.SilAsync(uyelikli.Id));
+            await s.Uye.SilAsync(bos.Id);
+            await Assert.ThrowsAsync<KayitBulunamadiHatasi>(() => s.Uye.DetayliGetirAsync(bos.Id));
+            await Assert.ThrowsAsync<IsKuraliHatasi>(() => s.Uye.SilAsync(uyelikli.Id));
         }
     }
 }
