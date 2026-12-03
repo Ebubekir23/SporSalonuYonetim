@@ -16,4 +16,12 @@ namespace SporSalonu.Core.Arayuzler
         Task<Uyelik?> OdemeleriyleGetirAsync(int id);
         Task<List<Uyelik>> UyeninUyelikleriAsync(int uyeId);
     }
+
+    public interface IGrupDersiRepository : IRepository<GrupDersi>
+    {
+        // Antrenör ve kayıtlı üyelerle birlikte
+        Task<GrupDersi?> DetayliGetirAsync(int id);
+        Task<List<GrupDersi>> HaftalikProgramAsync();
+        Task<List<GrupDersi>> UyeninDersleriAsync(int uyeId);
+    }
 }

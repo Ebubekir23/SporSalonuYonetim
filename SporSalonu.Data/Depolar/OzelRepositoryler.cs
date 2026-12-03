@@ -48,4 +48,32 @@ namespace SporSalonu.Data.Depolar
                 .ToListAsync();
         }
     }
+
+    public class GrupDersiRepository : Repository<GrupDersi>, IGrupDersiRepository
+    {
+        public GrupDersiRepository(SporSalonuDbContext baglam) : base(baglam)
+        {
+        }
+
+        public async Task<GrupDersi?> DetayliGetirAsync(int id)
+        {
+            return await Tablo.Include(d => d.Antrenor)
+                .Include(d => d.Kayitlar).ThenInclude(k => k.Uye)
+                .FirstOrDefaultAsync(d => d.Id == id);
+        }
+
+        // Pazartesiden pazara, saat sırasıyla
+        public async Task<List<GrupDersi>> HaftalikProgramAsync()
+        {
+            List<GrupDersi> dersler = await Tablo.Include(d => d.Antrenor).Include(d => d.Kayitlar).ToListAsync();
+            return dersler.OrderBy(d => ((int)d.Gun + 6) % 7).ThenBy(d => d.BaslangicSaati).ToList();
+        }
+
+        public async Task<List<GrupDersi>> UyeninDersleriAsync(int uyeId)
+        {
+            return await Tablo.Include(d => d.Antrenor)
+                .Where(d => d.Kayitlar.Any(k => k.UyeId == uyeId))
+                .ToListAsync();
+        }
+    }
 }
