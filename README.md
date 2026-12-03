@@ -16,7 +16,19 @@ Nesne Tabanlı Programlama (YMH 219) dönem projesi. Spor salonunun üye, üyeli
 | Proje | Görevi |
 |---|---|
 | `SporSalonu.Core` | Varlık sınıfları (`Uye`, `Antrenor`, `Uyelik`, `Odeme`...) ve enum'lar; başka katmana bağımlı değildir |
-| `SporSalonu.Data` | `SporSalonuDbContext`, tablo yapılandırmaları, migration'lar (`Gocler` klasörü) |
+| `SporSalonu.Core` → `Arayuzler`, `Istisnalar` | Generic `IRepository<T>` arayüzü ve özel hata sınıfları (`DogrulamaHatasi`, `IsKuraliHatasi`, `KayitBulunamadiHatasi`) |
+| `SporSalonu.Data` | `SporSalonuDbContext`, tablo yapılandırmaları, migration'lar (`Gocler`), repository sınıfları (`Depolar`) |
+| `SporSalonu.Business` | İş kuralları: `UyeServisi`, `UyelikServisi`, `GirisServisi` ve girdi doğrulama (`Dogrulayici`) |
+| `SporSalonu.Tests` | xUnit testleri (ayrı `sporsalonu_test` veritabanında çalışır) |
+
+## İş Kuralları
+
+- Telefon numarası `05XXXXXXXXX` biçimine getirilir; aynı numarayla ikinci üye kaydedilemez.
+- 14 yaşından küçükler üye olamaz.
+- Pasif üyeye paket satılamaz; devam eden üyeliği olan üyeye satılan paket, eski üyeliğin bittiği günün ertesinde başlar.
+- Ödemeler taksitli alınabilir, toplam ödeme paket fiyatını geçemez.
+- Salona yalnızca geçerli üyeliği olan aktif üyeler girebilir; içerideki üye çıkış yapmadan tekrar giriş yapamaz.
+- Üyelik geçmişi olan üye silinemez, pasif yapılır.
 
 ## Veritabanı Tasarımı
 
@@ -49,6 +61,12 @@ docker compose up -d
 
 ```bash
 dotnet ef database update --project SporSalonu.Data --startup-project SporSalonu.Data
+```
+
+Testleri çalıştırmak için (veritabanı container'ı açık olmalı):
+
+```bash
+dotnet test
 ```
 
 `.env` ve `appsettings.json` dosyaları parola ve API anahtarı içerdiği için repoya yüklenmez.
