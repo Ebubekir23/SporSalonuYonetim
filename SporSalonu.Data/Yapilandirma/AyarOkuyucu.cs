@@ -31,6 +31,13 @@ namespace SporSalonu.Data.Yapilandirma
             return baglanti;
         }
 
+        // Anahtar yoksa null döner; yapay zekâ ekranı bu durumda kullanıcıya nasıl ayarlanacağını söyler
+        public static (string? ApiKey, string? Model) GeminiAyarlari()
+        {
+            IConfiguration ayarlar = Oku();
+            return (ayarlar["Gemini:ApiKey"], ayarlar["Gemini:Model"]);
+        }
+
         // Çalışma klasöründen ve programın bulunduğu klasörden yukarı doğru appsettings.json arar
         private static string? AyarDosyasiniBul()
         {
