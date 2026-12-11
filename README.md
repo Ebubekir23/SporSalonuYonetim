@@ -2,14 +2,14 @@
 
 Nesne Tabanlı Programlama (YMH 219) dönem projesi. Spor salonunun üye, üyelik paketi, ödeme, antrenör, grup dersi, vücut ölçümü ve giriş kayıtlarını yöneten; yapay zekâ ile üyeye özel antrenman programı öneren bir Windows Forms uygulaması.
 
-> Proje geliştirme aşamasındadır. Arayüz (DevExpress) ve yapay zekâ özellikleri sonraki adımlarda eklenecektir.
+> Proje geliştirme aşamasındadır. Arayüz (DevExpress) sonraki adımlarda eklenecektir.
 
 ## Kullanılan Teknolojiler
 
 - C# / .NET 10, Visual Studio 2026
 - Arayüz: Windows Forms + DevExpress (eklenecek)
 - Veritabanı: PostgreSQL 17 (Docker), Entity Framework Core 10 + Npgsql
-- Yapay zekâ: Google Gemini API (eklenecek)
+- Yapay zekâ: Google Gemini API (`gemini-2.5-flash`, REST `generateContent`)
 
 ## Proje Yapısı
 
@@ -19,6 +19,7 @@ Nesne Tabanlı Programlama (YMH 219) dönem projesi. Spor salonunun üye, üyeli
 | `SporSalonu.Core` → `Arayuzler`, `Istisnalar` | Generic `IRepository<T>` arayüzü ve özel hata sınıfları (`DogrulamaHatasi`, `IsKuraliHatasi`, `KayitBulunamadiHatasi`) |
 | `SporSalonu.Data` | `SporSalonuDbContext`, tablo yapılandırmaları, migration'lar (`Gocler`), repository sınıfları (`Depolar`) |
 | `SporSalonu.Business` | İş kuralları: `UyeServisi`, `UyelikServisi`, `GirisServisi`, `AntrenorServisi`, `GrupDersiServisi`, `OlcumServisi` ve girdi doğrulama (`Dogrulayici`) |
+| `SporSalonu.Business` → `YapayZeka` | `GeminiIstemcisi` (Gemini REST API) ve `AntrenmanProgramiServisi` (kişisel program üretme ve kaydetme) |
 | `SporSalonu.Tests` | xUnit testleri (ayrı `sporsalonu_test` veritabanında çalışır) |
 
 ## İş Kuralları
@@ -50,12 +51,21 @@ Nesne Tabanlı Programlama (YMH 219) dönem projesi. Spor salonunun üye, üyeli
 
 Veri bütünlüğü için benzersizlik, CHECK kısıtları (ör. bitiş tarihi ≥ başlangıç tarihi, ödeme > 0) ve silme kuralları (ödemesi olan üyelik silinemez) tanımlıdır.
 
+## Yapay Zekâ ile Antrenman Programı
+
+Görevli bir üye için hedef (kilo verme, kas kazanma, dayanıklılık, genel sağlık), deneyim seviyesi, haftalık gün sayısı, seans süresi ve isteğe bağlı bir not (ör. "sol dizinde ağrı var") seçer. `AntrenmanProgramiServisi` üyenin yaşını, cinsiyetini, boyunu ve ölçüm geçmişini (güncel kilo, VKİ, yağ oranı, kilo değişimi) bir isteme dönüştürüp Gemini'ye gönderir. Gelen program önce görevliye gösterilir, düzenlendikten sonra kaydedilir. Kayıtta programın yapay zekâyla mı yoksa elle mi hazırlandığı tutulur.
+
+- **Gizlilik:** Yapay zekâya üyenin adı, soyadı, telefonu ve e-postası gönderilmez; bu testle de kontrol edilir.
+- **Güvenlik:** Modelden teşhis koymaması, ilaç önermemesi ve belirtilen sağlık sorunları için güvenli alternatif vermesi istenir.
+- **Hata yönetimi:** Anahtarın olmaması veya geçersiz olması, kota dolması, zaman aşımı, bağlantı yokluğu ve modelin cevabı engellemesi Türkçe mesajlarla bildirilir.
+- **API anahtarı:** Kodda veya repoda yoktur; `appsettings.json` (repoya yüklenmez) içindeki `Gemini:ApiKey` alanından ya da `SPORSALONU_Gemini__ApiKey` ortam değişkeninden okunur. Anahtar istek adresine değil `x-goog-api-key` başlığına yazılır.
+
 ## Kurulum ve Çalıştırma
 
 Gereksinimler: .NET 10 SDK, Docker Desktop, `dotnet-ef` aracı (`dotnet tool install -g dotnet-ef --version 10.0.15`).
 
 1. `.env.ornek` dosyasını `.env` adıyla kopyalayıp bir parola yazın.
-2. `appsettings.ornek.json` dosyasını `appsettings.json` adıyla kopyalayıp aynı parolayı bağlantı dizesine yazın.
+2. `appsettings.ornek.json` dosyasını `appsettings.json` adıyla kopyalayıp aynı parolayı bağlantı dizesine, [Google AI Studio](https://aistudio.google.com/apikey)'dan alınan Gemini anahtarını da `Gemini:ApiKey` alanına yazın.
 3. Veritabanını başlatın ve tabloları oluşturun:
 
 ```bash
