@@ -57,6 +57,12 @@ namespace SporSalonu.Tests
             return new ServisSeti(baglam, () => Simdi);
         }
 
+        // Raporlar tarihe bağlı olduğu için bazı testler saati kendisi belirler
+        public ServisSeti Servisler(SporSalonuDbContext baglam, DateTime saat)
+        {
+            return new ServisSeti(baglam, () => saat);
+        }
+
         public Antrenor OrnekAntrenor(string ad = "Mehmet", string soyad = "Yıldız")
         {
             return new Antrenor
@@ -79,6 +85,7 @@ namespace SporSalonu.Tests
         public AntrenorServisi Antrenor { get; }
         public GrupDersiServisi Ders { get; }
         public OlcumServisi Olcum { get; }
+        public RaporServisi Rapor { get; }
 
         public ServisSeti(SporSalonuDbContext baglam, Func<DateTime> saat)
         {
@@ -92,6 +99,7 @@ namespace SporSalonu.Tests
             Antrenor = new AntrenorServisi(antrenorler, dersler, saat);
             Ders = new GrupDersiServisi(dersler, new Repository<DersKaydi>(baglam), antrenorler, uyeler, saat);
             Olcum = new OlcumServisi(new Repository<Olcum>(baglam), uyeler, saat);
+            Rapor = new RaporServisi(new RaporRepository(baglam), saat);
         }
     }
 
